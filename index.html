@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-blue: #0a1628;
+            --medium-blue: #1a3a52;
+            --light-blue: #2c5aa0;
+            --accent-blue: #3b7dd9;
+            --text-light: #e8f0f7;
+            --text-secondary: #b0c4d4;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, #0f1f33 100%);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--light-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .card {
+            background: rgba(26, 58, 82, 0.4);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 125, 217, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            background: rgba(26, 58, 82, 0.6);
+            border-color: rgba(59, 125, 217, 0.4);
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            font-size: 1.5em;
+            margin-bottom: 25px;
+            color: var(--accent-blue);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(15, 31, 51, 0.8);
+            border: 1px solid rgba(59, 125, 217, 0.3);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            background: rgba(15, 31, 51, 0.95);
+            box-shadow: 0 0 0 3px rgba(59, 125, 217, 0.1);
+        }
+
+        .btn-predict {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--light-blue), var(--accent-blue));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 125, 217, 0.3);
+        }
+
+        .btn-predict:active {
+            transform: translateY(0);
+        }
+
+        .btn-predict:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result {
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .result-card.danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .result-title {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--success);
+        }
+
+        .result-card.danger .result-value {
+            color: var(--danger);
+        }
+
+        .probability-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(59, 125, 217, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--light-blue), var(--accent-blue));
+            transition: width 0.5s ease;
+        }
+
+        .info-section {
+            background: rgba(59, 125, 217, 0.08);
+            border-left: 3px solid var(--accent-blue);
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+            font-size: 0.95em;
+        }
+
+        .info-section h3 {
+            margin-bottom: 10px;
+            color: var(--accent-blue);
+        }
+
+        .info-section p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid rgba(59, 125, 217, 0.2);
+            border-top: 3px solid var(--accent-blue);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .feature-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            font-size: 0.9em;
+        }
+
+        .feature-item {
+            background: rgba(59, 125, 217, 0.05);
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 2px solid var(--light-blue);
+        }
+
+        .feature-item strong {
+            color: var(--accent-blue);
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .feature-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚢 Titanic Survival Predictor</h1>
+            <p>Predice la supervivencia usando Machine Learning</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Formulario de entrada -->
+            <div class="card">
+                <h2>Datos del Pasajero</h2>
+                <form id="predictionForm">
+                    <div class="form-group">
+                        <label for="pclass">Clase de Pasajero</label>
+                        <select id="pclass" name="pclass" required>
+                            <option value="1">Primera Clase (1)</option>
+                            <option value="2">Segunda Clase (2)</option>
+                            <option value="3" selected>Tercera Clase (3)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="age">Edad</label>
+                        <input type="number" id="age" name="age" min="0" max="100" value="30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sex">Sexo</label>
+                        <select id="sex" name="sex" required>
+                            <option value="0">Masculino</option>
+                            <option value="1">Femenino</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="sibsp">Hermanos/Cónyuge a Bordo</label>
+                        <input type="number" id="sibsp" name="sibsp" min="0" max="10" value="0" required>
+                    </div>
+
+                   
+
+                    <div class="form-group">
+                        <label for="fare">Tarifa (Precio del Boleto)</label>
+                        <input type="number" id="fare" name="fare" min="0" step="0.01" value="30" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="embarked">Puerto de Embarque</label>
+                        <select id="embarked" name="embarked" required>
+                            <option value="S">Southampton (S)</option>
+                            <option value="C">Cherbourg (C)</option>
+                            <option value="Q">Queenstown (Q)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn-predict">Predecir Supervivencia</button>
+                </form>
+
+                <div class="error" id="errorMessage"></div>
+
+                <div class="feature-info">
+                    <div class="feature-item">
+                        <strong>Clase:</strong> 1-3
+                    </div>
+                    <div class="feature-item">
+                        <strong>Edad:</strong> 0-100
+                    </div>
+                    <div class="feature-item">
+                        <strong>Tarifa:</strong> 0-500+
+                    </div>
+                    <div class="feature-item">
+                        <strong>Acompañantes:</strong> 0-10
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resultados -->
+            <div class="card">
+                <h2>Resultados</h2>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Procesando predicción...</p>
+                </div>
+
+                <div class="result" id="result">
+                    <div class="result-card" id="resultCard">
+                        <div class="result-title">Predicción</div>
+                        <div class="result-value" id="predictionText">-</div>
+                        <div class="probability-bar">
+                            <div class="probability-fill" id="probabilityFill" style="width: 0%"></div>
+                        </div>
+                        <div style="margin-top: 10px; font-size: 0.9em; color: var(--text-secondary);">
+                            <p>Confianza: <span id="confidence">-</span></p>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>Detalles de la Predicción</h3>
+                        <p><strong>Probabilidad de NO Supervivencia:</strong> <span id="probNo">0%</span></p>
+                        <p><strong>Probabilidad de Supervivencia:</strong> <span id="probYes">0%</span></p>
+                    </div>
+
+                    <div class="info-section">
+                        <h3>📊 Información del Modelo</h3>
+                        <p>
+                            Modelo: <strong id="modelType">Random Forest</strong><br>
+                            Precisión: <strong id="modelAccuracy">-</strong><br>
+                            Características: <strong id="featureCount">-</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        // Cargar información del modelo al iniciar
+        async function loadModelInfo() {
+            try {
+                const response = await fetch(`${API_BASE}/model-info`);
+                const data = await response.json();
+                if (data.success) {
+                    document.getElementById('modelType').textContent = data.model_type;
+                    document.getElementById('modelAccuracy').textContent = `${(data.accuracy * 100).toFixed(2)}%`;
+                    document.getElementById('featureCount').textContent = `${data.features.length} características`;
+                }
+            } catch (error) {
+                console.error('Error cargando información del modelo:', error);
+            }
+        }
+
+        // Manejar el envío del formulario
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Limpiar errores previos
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('errorMessage').textContent = '';
+
+            // Mostrar loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('result').classList.remove('active');
+
+            try {
+                // Preparar datos
+                const pclass = parseInt(document.getElementById('pclass').value);
+                const age = parseFloat(document.getElementById('age').value);
+                const sex = parseInt(document.getElementById('sex').value);
+                const sibsp = parseInt(document.getElementById('sibsp').value);
+                const fare = parseFloat(document.getElementById('fare').value);
+                const embarked = document.getElementById('embarked').value;
+
+                // Codificar puerto de embarque
+                let embarked_c = 0, embarked_q = 0, embarked_s = 0;
+                if (embarked === 'C') embarked_c = 1;
+                else if (embarked === 'Q') embarked_q = 1;
+                else if (embarked === 'S') embarked_s = 1;
+
+                // Hacer predicción
+                const response = await fetch(`${API_BASE}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        Pclass: pclass,
+                        Age: age,
+                        Sex: sex,
+                        SibSp: sibsp,
+                        Fare: fare,
+                        Embarked_C: embarked_c,
+                        Embarked_Q: embarked_q,
+                        Embarked_S: embarked_s
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Actualizar resultados
+                    const survived = data.prediction === 1;
+                    const resultCard = document.getElementById('resultCard');
+                    
+                    if (survived) {
+                        resultCard.classList.remove('danger');
+                        document.getElementById('predictionText').textContent = '✓ Sobrevivió';
+                        document.getElementById('predictionText').style.color = 'var(--success)';
+                    } else {
+                        resultCard.classList.add('danger');
+                        document.getElementById('predictionText').textContent = '✗ No Sobrevivió';
+                        document.getElementById('predictionText').style.color = 'var(--danger)';
+                    }
+
+                    // Actualizar probabilidades
+                    const probYes = (data.probability_survived * 100).toFixed(2);
+                    const probNo = (data.probability_no_survived * 100).toFixed(2);
+                    const confidence = (data.confidence * 100).toFixed(2);
+
+                    document.getElementById('probYes').textContent = `${probYes}%`;
+                    document.getElementById('probNo').textContent = `${probNo}%`;
+                    document.getElementById('confidence').textContent = `${confidence}%`;
+                    document.getElementById('probabilityFill').style.width = `${probYes}%`;
+
+                    // Mostrar resultado
+                    document.getElementById('loading').classList.remove('active');
+                    document.getElementById('result').classList.add('active');
+                } else {
+                    throw new Error(data.error || 'Error en la predicción');
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('errorMessage').classList.add('active');
+                document.getElementById('errorMessage').textContent = `Error: ${error.message}`;
+            }
+        });
+
+        // Cargar información al iniciar la página
+        loadModelInfo();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"accuracy": 0.8100558659217877, "features": ["Pclass", "Sex", "Age", "SibSp", "Fare", "Emb_C", "Emb_Q", "Emb_S"], "model_type": "RandomForest_Pipeline"}
